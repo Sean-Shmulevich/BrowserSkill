@@ -1904,6 +1904,10 @@ export class ChromiumCdp {
     await this.enableNetworkDomain(tabId);
   }
 
+  networkCursor(tabId: number): number {
+    return this.tabs.get(tabId)?.history.networkSequence ?? 0;
+  }
+
   /** Network entries observed on `tabId`, bounded for agent context safety. */
   networkEntriesSince(
     tabId: number,

@@ -880,3 +880,60 @@ export function contentChanges(
     ? changes
     : undefined;
 }
+
+// Keep DOM-derived risk facts separate from page-controlled VOM text.
+export function actionFacts(evidence: ObservationEvidence, pageUrl: string) {
+  const origin = new URL(pageUrl).origin;
+  const facts = new Map<number, { href?: string; danger: boolean; submit: boolean }>();
+  const nodesById = new Map(evidence.nodes.map((node) => [node.id, node]));
+  const inForm = (node: VomNode): boolean => {
+    for (let parent = node.parentId; parent !== null; ) {
+      const ancestor = nodesById.get(parent);
+      if (!ancestor) break;
+      if (ancestor.tag === "form") return true;
+      parent = ancestor.parentId;
+    }
+    return false;
+  };
+  let sensitive = false;
+  for (const node of evidence.nodes) {
+    sensitive ||= node.sensitive === true || node.attrs?.type === "password";
+    if (!node.backendNodeId || node.frameId !== evidence.rootFrameId) continue;
+    const attrs = node.attrs ?? {};
+    const kind = attrs.type?.toLowerCase();
+    const danger =
+      /\b(?:btn-danger|button-danger|destructive|is-danger|bg-red-\d+|delete-button|remove-button)\b/i.test(
+        attrs.class ?? "",
+      ) || Boolean(attrs["data-method"] || attrs["data-turbo-method"]);
+    const submit =
+      (node.tag === "button" &&
+        (kind === "submit" || (!kind && (Boolean(attrs.form) || inForm(node))))) ||
+      (node.tag === "input" && (kind === "submit" || kind === "image"));
+    let href: string | undefined;
+    if (
+      node.tag === "a" &&
+      attrs.href &&
+      !danger &&
+      !["download", "target", "onclick", "ping"].some((key) => key in attrs)
+    ) {
+      try {
+        // Absolute URLs avoid guessing how a page's base tag resolves a relative href.
+        const url = new URL(attrs.href);
+        if (
+          url.origin === origin &&
+          /^https?:$/.test(url.protocol) &&
+          !url.username &&
+          !url.password &&
+          !url.search &&
+          !url.hash &&
+          url.href.length <= 512
+        )
+          href = url.href;
+      } catch {
+        /* No verified absolute destination. */
+      }
+    }
+    if (href || danger || submit) facts.set(node.backendNodeId, { href, danger, submit });
+  }
+  return { facts, sensitive };
+}

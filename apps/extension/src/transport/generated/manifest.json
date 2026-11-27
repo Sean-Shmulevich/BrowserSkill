@@ -1,6 +1,6 @@
 {
   "source": "bsk-protocol",
-  "fingerprint": "376971af7e1737f3a3d86eb96b2238c5e27f3538474e09709e7f2b42bf07dca8",
+  "fingerprint": "1a9b54bb8b11bedd2c777f8587f42ab55a8272aa11785018e18b1f51221b933a",
   "protocol_version": "2.0",
   "min_compatible_protocol": "2.0",
   "events": [
@@ -94,6 +94,7 @@
     "ControlPolicy",
     "ControllerInfo",
     "CooperateAction",
+    "CooperateActionEvidence",
     "CooperateActivity",
     "CooperateActivityAttribution",
     "CooperateBaselineReason",

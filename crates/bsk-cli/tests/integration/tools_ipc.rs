@@ -489,6 +489,7 @@ async fn network_returns_buffered_entries() {
         NetworkParams {
             session_id,
             tab_id: Some(7),
+            cursor_only: None,
             since: Some(3),
             limit: Some(50),
             max_text_chars: Some(1000),

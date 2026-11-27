@@ -57,6 +57,7 @@ fn run(
     let params = NetworkParams {
         session_id: args.session.unwrap_or_default(),
         tab_id: args.tab_id,
+        cursor_only: None,
         since: args.since,
         limit: args.limit,
         max_text_chars: args.max_text_chars,

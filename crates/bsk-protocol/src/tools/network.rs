@@ -13,6 +13,9 @@ pub struct NetworkParams {
     /// Return entries with sequence strictly greater than this cursor.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub since: Option<u64>,
+    /// Return the current cursor without projecting buffered entries.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cursor_only: Option<bool>,
     /// Maximum number of entries to return. Extension applies safe defaults and caps.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(range(min = 1))]
@@ -82,6 +85,7 @@ mod tests {
             session_id: "aa11".into(),
             tab_id: None,
             since: None,
+            cursor_only: None,
             limit: None,
             max_text_chars: None,
             context_id: None,

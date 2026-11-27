@@ -9,6 +9,13 @@
         "null"
       ]
     },
+    "cursor_only": {
+      "description": "Return the current cursor without projecting buffered entries.",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
     "limit": {
       "description": "Maximum number of entries to return. Extension applies safe defaults and caps.",
       "format": "uint32",

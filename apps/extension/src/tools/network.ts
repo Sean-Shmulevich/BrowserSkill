@@ -11,6 +11,7 @@ import {
 export interface NetworkCdpRunner {
   trackSessionTab?(sessionId: string, tabId: number): void;
   ensureNetworkCapture(tabId: number): Promise<void>;
+  networkCursor?(tabId: number): number;
   networkEntriesSince(
     tabId: number,
     since: number | undefined,
@@ -44,6 +45,16 @@ export async function handleNetwork(
     deps.cdp.trackSessionTab?.(ctxOrErr.sessionId, target.tabId);
     await deps.cdp.ensureNetworkCapture(target.tabId);
     if (signal?.aborted) return { code: "cancelled", message: "network aborted" };
+    if (params.cursor_only) {
+      if (!deps.cdp.networkCursor)
+        return { code: "unsupported", message: "Network cursor unavailable" };
+      return {
+        tab_id: target.tabId,
+        entries: [],
+        next_since: deps.cdp.networkCursor(target.tabId),
+        truncated: false,
+      };
+    }
     return deps.cdp.networkEntriesSince(
       target.tabId,
       bounds.since,

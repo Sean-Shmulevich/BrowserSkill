@@ -25,6 +25,29 @@
         }
       ]
     },
+    "CooperateActionEvidence": {
+      "properties": {
+        "danger": {
+          "default": false,
+          "type": "boolean"
+        },
+        "href": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "submit": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "danger",
+        "submit"
+      ],
+      "type": "object"
+    },
     "CooperateActivity": {
       "properties": {
         "at": {
@@ -363,6 +386,21 @@
       "oneOf": [
         {
           "properties": {
+            "action_evidence": {
+              "additionalProperties": {
+                "$ref": "#/definitions/CooperateActionEvidence"
+              },
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "active": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "activity": {
               "items": {
                 "$ref": "#/definitions/CooperateActivity"
@@ -410,12 +448,30 @@
                 "null"
               ]
             },
+            "scope": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sensitive_capture": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "state": {
               "$ref": "#/definitions/CooperateView"
             },
             "tab_id": {
               "format": "int64",
               "type": "integer"
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [
@@ -432,6 +488,21 @@
         },
         {
           "properties": {
+            "action_evidence": {
+              "additionalProperties": {
+                "$ref": "#/definitions/CooperateActionEvidence"
+              },
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "active": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "activity": {
               "items": {
                 "$ref": "#/definitions/CooperateActivity"
@@ -501,12 +572,30 @@
                 "null"
               ]
             },
+            "scope": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sensitive_capture": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "state": {
               "$ref": "#/definitions/CooperateView"
             },
             "tab_id": {
               "format": "int64",
               "type": "integer"
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [
@@ -524,6 +613,21 @@
         },
         {
           "properties": {
+            "action_evidence": {
+              "additionalProperties": {
+                "$ref": "#/definitions/CooperateActionEvidence"
+              },
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "active": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "activity": {
               "items": {
                 "$ref": "#/definitions/CooperateActivity"
@@ -593,12 +697,30 @@
                 "null"
               ]
             },
+            "scope": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sensitive_capture": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "state": {
               "$ref": "#/definitions/CooperateView"
             },
             "tab_id": {
               "format": "int64",
               "type": "integer"
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [

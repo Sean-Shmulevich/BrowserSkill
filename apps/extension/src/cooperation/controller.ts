@@ -47,6 +47,7 @@ import {
   type ObservedChange,
   type ObservedChanges,
   observationEvidence,
+  actionFacts,
   observedChange,
   observedChanges,
   observedKeyboardTargets,
@@ -1327,8 +1328,42 @@ export class CooperationController implements ControlAuthority {
         );
         const historyGap = state.historyGap;
         state.historyGap = false;
+        const tabNow = await chromeTabsApi.get(state.tabId).catch(() => undefined);
+        if (signal.aborted || state.epoch !== epoch || state.context !== context || state.held) {
+          return failure("Page changed while synchronizing; sync again after it settles");
+        }
+        const captureMatchesTab =
+          tabNow?.url === target.url && tabNow?.windowId === target.windowId;
+        const risk =
+          evidence && observation && tabNow?.url && /^https?:/.test(tabNow.url)
+            ? actionFacts(evidence, tabNow.url)
+            : undefined;
+        const actions =
+          risk && !observation?.truncated
+            ? Object.fromEntries(
+                [...refStore.entries()].flatMap(([ref, entry]) => {
+                  if (
+                    entry.kind !== "dom" ||
+                    entry.tabId !== state.tabId ||
+                    entry.frameId !== evidence?.rootFrameId
+                  )
+                    return [];
+                  const facts = risk.facts.get(entry.backendNodeId);
+                  return facts ? [[ref, facts]] : [];
+                }),
+              )
+            : undefined;
         const base = {
           tab_id: state.tabId,
+          ...(risk ? { sensitive_capture: risk.sensitive } : {}),
+          ...(actions ? { action_evidence: actions } : {}),
+          ...(tabNow?.url && captureMatchesTab
+            ? {
+                url: tabNow.url,
+                scope: session.borrowedTabs.has(state.tabId) ? "borrowed" : "agent",
+                active: tabNow.active === true,
+              }
+            : {}),
           context_id: context.id,
           control_policy: session.controlPolicy ?? "strict",
           ...(state.frameGaps.length ? { frame_gaps: state.frameGaps } : {}),

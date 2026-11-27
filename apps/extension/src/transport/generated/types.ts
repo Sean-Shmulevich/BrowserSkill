@@ -25,6 +25,7 @@ export type { ConsoleStackFrame } from './output';
 export type { ControlPolicy } from './output';
 export type { ControllerInfo } from './output';
 export type { CooperateAction } from './input';
+export type { CooperateActionEvidence } from './output';
 export type { CooperateActivity } from './output';
 export type { CooperateActivityAttribution } from './output';
 export type { CooperateBaselineReason } from './output';

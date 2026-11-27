@@ -280,10 +280,30 @@ pub struct CooperateObservationPatch {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+pub struct CooperateActionEvidence {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub href: Option<String>,
+    #[serde(default)]
+    pub danger: bool,
+    #[serde(default)]
+    pub submit: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum CooperateSyncResult {
     Baseline {
         tab_id: i64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        url: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        scope: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        active: Option<bool>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        sensitive_capture: Option<bool>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        action_evidence: Option<std::collections::BTreeMap<String, CooperateActionEvidence>>,
         context_id: String,
         control_policy: ControlPolicy,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -299,6 +319,16 @@ pub enum CooperateSyncResult {
     },
     Unchanged {
         tab_id: i64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        url: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        scope: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        active: Option<bool>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        sensitive_capture: Option<bool>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        action_evidence: Option<std::collections::BTreeMap<String, CooperateActionEvidence>>,
         context_id: String,
         control_policy: ControlPolicy,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -319,6 +349,16 @@ pub enum CooperateSyncResult {
     },
     Delta {
         tab_id: i64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        url: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        scope: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        active: Option<bool>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        sensitive_capture: Option<bool>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        action_evidence: Option<std::collections::BTreeMap<String, CooperateActionEvidence>>,
         context_id: String,
         control_policy: ControlPolicy,
         #[serde(default, skip_serializing_if = "Option::is_none")]

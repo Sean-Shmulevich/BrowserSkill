@@ -1422,8 +1422,10 @@ async fn session(
                 {
                     reply["session_id"] = Value::String(sid.to_owned());
                 }
-                let should_hydrate = reply.get("kind").and_then(Value::as_str) == Some("unchanged")
-                    || has_wait_conditions
+                let should_hydrate = matches!(
+                    reply.get("kind").and_then(Value::as_str),
+                    Some("unchanged" | "delta")
+                ) || has_wait_conditions
                     || has_match_text;
                 if should_hydrate {
                     orchestration::hydrate_cached_observation(&mut reply, sync_scope_meta.as_ref());
@@ -1435,6 +1437,8 @@ async fn session(
                         args.context_lines.unwrap_or(12),
                     );
                 }
+                reply["page_sync_after"] = json!(true);
+                reply["network_cursor_only"] = json!(true);
                 Ok(Reply::vom(reply, "/observation/text"))
             } else {
                 Ok(Reply::json(reply))
@@ -1477,6 +1481,8 @@ struct PageArgs {
     url: Option<String>,
     /// Lifecycle point that completes navigation. Default load.
     wait_until: Option<WaitUntil>,
+    /// navigate: include the resulting read-only sync in this call.
+    sync_after: Option<bool>,
     /// Timeout in ms. Defaults: navigate and wait_for_navigation 30000, back, forward and reload
     /// 15000, wait_for_element 10000.
     timeout_ms: Option<u32>,
@@ -1526,7 +1532,17 @@ async fn page(
         orchestration::validate_positive_timeout_ms(u64::from(ms)).map_err(invalid)?;
     }
     let session = args.session.as_deref().unwrap_or("");
-    let meta = ["scope", "context", "observation", "expect", "depends_on"];
+    if args.sync_after.is_some() && !matches!(args.action, PageAction::Navigate) {
+        return Err(invalid("sync_after only applies to navigate"));
+    }
+    let meta = [
+        "scope",
+        "context",
+        "observation",
+        "expect",
+        "depends_on",
+        "sync_after",
+    ];
     let load = ("wait_until", json!("load"));
     let (method, params) = match args.action {
         PageAction::Navigate => (
@@ -1602,6 +1618,41 @@ async fn page(
         args.action,
         PageAction::Navigate | PageAction::Back | PageAction::Forward | PageAction::Reload
     ) && value["reached"] == "timeout";
+    if args.sync_after == Some(true) && !is_error && value["error_text"].is_null() {
+        let mut result = value;
+        let mut exit = 0;
+        let tab = result["tab_id"].as_i64();
+        let session = session.to_owned();
+        let aux = ctx.without_action_metadata();
+        let (result, exit) = link
+            .blocking_envelope(move |rpc| {
+                step::post_sync_with_meta(
+                    step::PostSyncOptions {
+                        session: &session,
+                        policy: cooperate::Policy::Auto,
+                        tab,
+                        max_tokens: None,
+                        hydrate_cache: true,
+                    },
+                    &mut result,
+                    &mut exit,
+                    &mut |method, params, timeout, return_scope_meta| {
+                        let meta = crate::ipc_client::IpcRequestMeta {
+                            return_scope_meta,
+                            ..Default::default()
+                        };
+                        rpc(&aux, method, params, meta, timeout)
+                            .map(|(value, meta)| (value, meta.scope_meta))
+                    },
+                );
+                (result, exit)
+            })
+            .await?;
+        return Ok(Reply {
+            is_error: exit != 0,
+            ..Reply::vom(result, "/post/observation/text")
+        });
+    }
     Ok(Reply {
         is_error,
         ..Reply::json(value)
@@ -1664,6 +1715,8 @@ struct InspectArgs {
     max_bytes: Option<u32>,
     /// console, network: return entries after this sequence cursor (next_since of the last read).
     since: Option<u64>,
+    /// network: return the newest sequence without entries.
+    cursor_only: Option<bool>,
     /// console, network: maximum entries.
     limit: Option<u32>,
     /// console, network: per-entry text cap.

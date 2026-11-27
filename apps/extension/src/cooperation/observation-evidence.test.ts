@@ -1,6 +1,7 @@
 import type { VomNode } from "@browser-skill/vom";
 import { describe, expect, it } from "vitest";
 import {
+  actionFacts,
   contentChanges,
   observedChange,
   preparationEvidence,
@@ -774,4 +775,31 @@ describe("observedChange", () => {
       change: "removed",
     });
   });
+});
+
+it("exports only DOM-derived link facts and flags sensitive fields", () => {
+  const anchor = (id: number, attrs: Record<string, string>) => ({
+    ...node(id, null, "link"),
+    tag: "a",
+    attrs,
+  });
+  const result = actionFacts(
+    {
+      rootFrameId: "frame",
+      nodes: [
+        anchor(1, { href: "https://fixture.test/docs" }),
+        anchor(2, { href: "https://fixture.test/docs", onclick: "save()" }),
+        anchor(3, { href: "https://elsewhere.test/docs" }),
+        anchor(4, { href: "https://fixture.test/docs?token=case" }),
+        { ...node(5, null, "button"), attrs: { class: "btn-danger", type: "submit" } },
+        { ...node(6, null, "textbox"), attrs: { type: "password" } },
+      ],
+    },
+    "https://fixture.test/",
+  );
+  expect(result.sensitive).toBe(true);
+  expect([...result.facts]).toEqual([
+    [1, { href: "https://fixture.test/docs", danger: false, submit: false }],
+    [5, { danger: true, submit: true }],
+  ]);
 });

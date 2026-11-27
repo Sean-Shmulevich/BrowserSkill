@@ -100,6 +100,24 @@ describe("handleNetwork", () => {
     expect(deps.networkEntriesSince).toHaveBeenCalledWith(9, 12, 75, 1500);
   });
 
+  it("reads the newest cursor without projecting network entries", async () => {
+    const sm = new SessionManager({ agentWindow: fakeAgentWindow([100]) });
+    await sm.start("aa11");
+    const deps = makeDeps();
+    const networkCursor = vi.fn(() => 723);
+    const result = await handleNetwork(
+      sm,
+      { session_id: "aa11", cursor_only: true },
+      {
+        ...deps,
+        cdp: { ...deps.cdp, networkCursor },
+      },
+    );
+    expect(result).toEqual({ tab_id: 7, entries: [], next_since: 723, truncated: false });
+    expect(networkCursor).toHaveBeenCalledWith(7);
+    expect(deps.networkEntriesSince).not.toHaveBeenCalled();
+  });
+
   it("surfaces network capture failures as cdp_failed", async () => {
     const sm = new SessionManager({ agentWindow: fakeAgentWindow([100]) });
     await sm.start("aa11");

@@ -138,6 +138,10 @@ export type CooperateResult = CooperateSyncResult | CooperateStatusResult;
  */
 export type CooperateSyncResult =
   | {
+      action_evidence?: {
+        [k: string]: CooperateActionEvidence;
+      };
+      active?: boolean;
       activity: CooperateActivity[];
       baseline_reason?: CooperateBaselineReason;
       context_id: string;
@@ -147,10 +151,17 @@ export type CooperateSyncResult =
       kind: "baseline";
       observation: SnapshotResult;
       observation_id?: string;
+      scope?: string;
+      sensitive_capture?: boolean;
       state: CooperateView;
       tab_id: number;
+      url?: string;
     }
   | {
+      action_evidence?: {
+        [k: string]: CooperateActionEvidence;
+      };
+      active?: boolean;
       activity: CooperateActivity[];
       baseline_reason?: CooperateBaselineReason;
       changes: CooperateDeltaChange[];
@@ -163,10 +174,17 @@ export type CooperateSyncResult =
       observation_patch?: CooperateObservationPatch;
       previous_context_id: string;
       previous_observation_id?: string;
+      scope?: string;
+      sensitive_capture?: boolean;
       state: CooperateView;
       tab_id: number;
+      url?: string;
     }
   | {
+      action_evidence?: {
+        [k: string]: CooperateActionEvidence;
+      };
+      active?: boolean;
       activity: CooperateActivity[];
       baseline_reason?: CooperateBaselineReason;
       changes: CooperateDeltaChange[];
@@ -179,8 +197,11 @@ export type CooperateSyncResult =
       observation_patch?: CooperateObservationPatch;
       previous_context_id: string;
       previous_observation_id?: string;
+      scope?: string;
+      sensitive_capture?: boolean;
       state: CooperateView;
       tab_id: number;
+      url?: string;
     };
 /**
  * This interface was referenced by `ProtocolTypes`'s JSON-Schema
@@ -1069,6 +1090,7 @@ export interface ProtocolTypes {
   ControlPolicy: ControlPolicy;
   ControllerInfo: ControllerInfo;
   CooperateAction: CooperateAction;
+  CooperateActionEvidence: CooperateActionEvidence;
   CooperateActivity: CooperateActivity;
   CooperateActivityAttribution: CooperateActivityAttribution;
   CooperateBaselineReason: CooperateBaselineReason;
@@ -1796,6 +1818,15 @@ export interface ControllerInfo {
   color?: string;
   name: string;
   project?: string;
+}
+/**
+ * This interface was referenced by `ProtocolTypes`'s JSON-Schema
+ * via the `definition` "CooperateActionEvidence".
+ */
+export interface CooperateActionEvidence {
+  danger?: boolean;
+  href?: string;
+  submit?: boolean;
 }
 /**
  * This interface was referenced by `ProtocolTypes`'s JSON-Schema
@@ -3952,6 +3983,10 @@ export interface NetworkParams {
    * Optional cooperation context validated by the extension without renewing control.
    */
   context_id?: string;
+  /**
+   * Return the current cursor without projecting buffered entries.
+   */
+  cursor_only?: boolean;
   /**
    * Maximum number of entries to return. Extension applies safe defaults and caps.
    */
