@@ -780,6 +780,9 @@ mod tests {
                     }
                     let value = match method {
                         "tool.click" => json!({"tab_id":42,"x":1,"y":2}),
+                        "tool.navigate" => {
+                            json!({"tab_id":42,"final_url":"https://fixture.test/done","reached":"domcontentloaded"})
+                        }
                         "tool.cooperate" => {
                             json!({"tab_id":42,"context_id":"next","control_policy":"target", "observation":{"text":"button Done [ref=@e2]"}})
                         }
@@ -811,6 +814,27 @@ mod tests {
         assert_eq!(click["params"]["context_id"], "seen");
         assert_eq!(click["params"]["ref"], "@e1");
         assert_eq!(seen.recv().await.unwrap()["method"], "tool.cooperate");
+
+        client.send(r#"{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"bsk_page","arguments":{"action":"navigate","session":"s","context":"next","url":"https://fixture.test/done","wait_until":"domcontentloaded","sync_after":true}}}"#).await;
+        let navigation = client.recv().await;
+        assert_eq!(navigation["id"], 5);
+        let value: Value =
+            serde_json::from_str(navigation["result"]["content"][0]["text"].as_str().unwrap())
+                .unwrap();
+        assert_eq!(value["final_url"], "https://fixture.test/done");
+        assert_eq!(value["post"]["context_id"], "next");
+        assert_eq!(
+            navigation["result"]["content"][1]["text"],
+            "button Done [ref=@e2]"
+        );
+        let request = seen.recv().await.unwrap();
+        assert_eq!(request["method"], "tool.navigate");
+        assert_eq!(request["params"]["wait_until"], "domcontentloaded");
+        assert_eq!(request["params"]["context_id"], "next");
+        let sync = seen.recv().await.unwrap();
+        assert_eq!(sync["method"], "tool.cooperate");
+        assert_eq!(sync["params"]["tab_id"], 42);
+        assert!(sync["params"]["context_id"].is_null());
 
         client.send(r#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"bsk_assist","arguments":{"action":"emulate","session":"s","device":"iphone-14","context":"next"}}}"#).await;
         let emulation = client.recv().await;
