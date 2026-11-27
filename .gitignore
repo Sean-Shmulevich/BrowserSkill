@@ -18,6 +18,7 @@ dist/
 # Local browser evaluation artifacts
 evals/browser/results/
 evals/browser/agents.local.json
+.bsk-metrics/
 
 # macOS
 .DS_Store
